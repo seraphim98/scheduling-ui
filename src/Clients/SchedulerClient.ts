@@ -7,10 +7,10 @@ export default class SchedulerClient {
     constructor(options: ApiHandlerOptions) {
         this.baseUrl = options.baseUrl;
         if (isDev()) {
-            this.baseUrl = "https://localhost:7071/api";
+            this.baseUrl = "/api";
         }
         this.authToken = options.authToken;
-        if (this.authToken === "") {
+        if (this.authToken !== "") {
             this.headers = {
                 'Authorization': `Bearer ${this.authToken}`
             };
@@ -37,7 +37,6 @@ export default class SchedulerClient {
 
     async create(upsertRequest: UpsertRequest, entity: string) {
         const url = `${this.baseUrl}/${entity}`;
-        console.log(JSON.parse(upsertRequest.data));
         const response = await this.send(axios.post(url, JSON.parse(upsertRequest.data), this.headers));
         return response;    
     }
