@@ -54,7 +54,7 @@ export default function Scheduler () {
               <Route path= "/" element={<h1>Welcome to my demo site!</h1>}/>
               <Route path= "/events" element={<Events client={client}/>}/>
               <Route path= "/people" element={<People client={client}/>}/>
-              <Route path= "/recipes" element={<ViewRecipes/>}/>
+              <Route path= "/recipes" element={<ViewRecipes client={client}/>}/>
             </Routes>
           }
         />
