@@ -1,8 +1,8 @@
 import { Box, Button, Header, SpaceBetween, Input, FormField, Modal, Table } from "@cloudscape-design/components";
-import axios from "axios";
 import Recipe from "../../models/Recipe";
 import { useEffect, useState } from "react";
 import UpsertRecipeProps from "../../props/UpsertRecipeProps";
+import UpsertRequest from "../../models/UpsertRequest";
 
 export default function UpsertRecipe(props: UpsertRecipeProps) {
     const [visible, setVisible] = useState(false);
@@ -22,34 +22,45 @@ export default function UpsertRecipe(props: UpsertRecipeProps) {
         const newRecipes = [...props.recipes];
         const submitRecipe = {id: editingRecipe.id, name: editingRecipe.name, type: editingRecipe.type, ingredients: editingRecipe.ingredients?.join(",") ?? "Missing ingredients"};
 
-        if (upsertType === "Update") {
-            const id = editingRecipe.id;
-            const index = newRecipes.findIndex(x => x.id === id);
-            newRecipes[index] = editingRecipe;
-            await axios.put(`https://localhost:7071/api/Recipes/${id}`, submitRecipe);
-        }
+        try {
+            if (upsertType === "Update") {
+                const id = editingRecipe.id;
+                await props.client.update(new UpsertRequest(JSON.stringify(submitRecipe), id), "Recipes");
+                const index = newRecipes.findIndex(x => x.id === id);
+                if (index !== -1) {
+                    newRecipes[index] = editingRecipe;
+                }
+            }
 
-        if (upsertType === "Insert") {
-            newRecipes.push(editingRecipe);
-            await axios.post("https://localhost:7071/api/Recipes", submitRecipe);
-        }
+            if (upsertType === "Insert") {
+                const response = await props.client.create(new UpsertRequest(JSON.stringify(submitRecipe)), "Recipes");
+                const createdRecipe = new Recipe(
+                    response?.id ?? editingRecipe.id,
+                    response?.name ?? editingRecipe.name,
+                    response?.type ?? editingRecipe.type,
+                    typeof response?.ingredients === "string" ? response.ingredients : editingRecipe.ingredients?.join(",")
+                );
+                newRecipes.push(createdRecipe);
+            }
 
-        props.setRecipes(newRecipes);
-        props.setVisible(false);
-        setVisible(false);
-        setSelectedIngredients([]);
+            props.setRecipes(newRecipes);
+            props.setVisible(false);
+            setVisible(false);
+            setSelectedIngredients([]);
+        } catch (error) {
+            console.error("Unable to save recipe");
+            console.log(error);
+        }
     }
 
     const addIngredient = async () => {
         let newRecipe = {...editingRecipe}
         if (initialName && newRecipe.ingredients) {
-            const index = newRecipe.ingredients?.indexOf(initialName);
-            if (index) {
+            const index = newRecipe.ingredients.indexOf(initialName);
+            if (index !== -1) {
                 newRecipe.ingredients[index] = newName;
             }
-        }
-
-        if (newRecipe.ingredients) {
+        } else if (newRecipe.ingredients) {
             newRecipe.ingredients.push(newName);
         } else {
             newRecipe.ingredients = [newName];

@@ -23,7 +23,7 @@ export default function ShoppingList(props: ShoppingListProps) {
             name = firstChar.toUpperCase() + name;
             return {ingredient : `${name} x ${list[x]}`};
         });
-        console.log(finalList);
+
         setShoppingList(finalList);
         setVisible(true);
     }
