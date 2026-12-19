@@ -1,30 +1,54 @@
-# React + TypeScript + Vite
+# Scheduling UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and TypeScript web application for managing events, people, and recipes. The interface uses Cloudscape components and communicates with the scheduling API through `SchedulerClient`.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Events** — view events by date, create events with attendees, and delete selected events.
+- **People** — browse, add, and delete people.
+- **Recipes** — browse, add, and edit recipes and ingredients, and create a combined shopping list from selected recipes.
 
-## Expanding the ESLint configuration
+Use the sidebar to navigate between Events, People, and Recipes.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Prerequisites
 
-- Configure the top-level `parserOptions` property like this:
+- Node.js 18 or newer and npm.
+- The scheduling API, available at `https://localhost:7071`.
 
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+In development, Vite proxies requests from `/api` to the local API. The proxy is configured in `vite.config.ts`; the API must be running for data-backed screens to load or save information.
+
+## Getting started
+
+Install dependencies and start the development server:
+
+```sh
+npm install
+npm run dev
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+Open the local URL printed by Vite.
+
+## Project commands
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check the application and create a production build in `dist/`. |
+| `npm run preview` | Serve the production build locally. |
+| `npm test` | Run the Vitest unit test suite once. |
+| `npm run test:watch` | Run tests in watch mode. |
+| `npm run lint` | Run ESLint. |
+
+The lint command currently reports an invalid rule configuration for `allowObjectPatternsAsParameters` in `.eslintrc.cjs`.
+
+## Tests
+
+Tests are in `tests/` and use Vitest, jsdom, and React Testing Library. They cover the application and UI components, as well as `SchedulerClient` request behavior.
+
+## Source layout
+
+- `src/components/` — application layout and feature screens.
+- `src/components/recipes/` — recipe and shopping-list screens.
+- `src/Clients/` — API client.
+- `src/models/` and `src/props/` — application data models and component props.
+- `tests/` — unit and component tests.
