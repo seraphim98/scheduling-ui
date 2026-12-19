@@ -33,7 +33,6 @@ export default function Events(props: ScheduleEventProps) {
   async function getData() {
     try {
       const response = await props.client.list("People");
-      console.log(response);
       setPeople(response);
     } catch (error) {
       console.error("Unable to get data");
@@ -65,8 +64,20 @@ export default function Events(props: ScheduleEventProps) {
       const response = await props.client.create(upsertRequest, "Events");
       response.people.push(...selectedOptions.map(x => x.value));
       await props.client.update(new UpsertRequest(JSON.stringify(response), response.id), "Events");
+      const event = response;
+      event.people = selectedOptions.map(x => {
+        if (x.label) {
+          const names = x.label!.split(" ") ?? [];
+          const firstName = names[0];
+          const lastName = names[1];
+          return {firstName: firstName, lastName: lastName}
+        }
 
-      props.events.push(response);
+        throw new Error("Failed to parse names from label.");
+
+      })
+
+      props.events.push(event);
       props.setEvents([...props.events]);
       closeModal();
     } catch (error) {
@@ -142,5 +153,5 @@ export default function Events(props: ScheduleEventProps) {
     
     const start = new Date(startTime);
     const end = new Date(endTime);
-    return (end > start && name && selectedOptions.length !== 0)
+    return (end >= start && name && selectedOptions.length !== 0)
   }
